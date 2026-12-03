@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Dulce Store</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+    body { background:#fdf0f8; }
+    .container { display:flex; height:100vh; }
+
+    .sidebar {
+      width:260px;
+      background:white;
+      padding:25px 20px;
+      border-right:1px solid #f0d6e8;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .sidebar .logo h2 {
+      font-size:22px;
+      font-weight:800;
+      color:#d63384;
+      margin-bottom:20px;
+    }
+
+    .crear-btn {
+      width:100%;
+      background:linear-gradient(135deg,#ff4fa1,#a855f7);
+      color:white;
+      border:none;
+      padding:12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:15px;
+      margin-bottom:10px;
+    }
+
+    .sidebar nav ul { list-style:none; }
+
+    .sidebar nav ul li {
+      padding:11px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      color:#555;
+      font-size:15px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      transition:.2s;
+    }
+
+    .sidebar nav ul li:hover,
+    .sidebar nav ul li.activo {
+      background:#fde8f4;
+      color:#d63384;
+      font-weight:600;
+    }
+
+    .sidebar hr { border:none; border-top:1px solid #f0d6e8; margin:10px 0; }
+
+    .usuario-info {
+      margin-top:auto;
+      padding:12px;
+      background:#fde8f4;
+      border-radius:12px;
+      font-size:14px;
+      color:#d63384;
+    }
+
+    .main-content { flex:1; padding:25px; overflow:auto; }
+
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:25px;
+    }
+
+    .topbar h1 { font-size:22px; color:#333; }
+
+    .topbar button {
+      background:linear-gradient(135deg,#ff4fa1,#a855f7);
+      color:white;
+      border:none;
+      padding:10px 20px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .resumen {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:15px;
+      margin-bottom:25px;
+    }
+
+    .resumen-card {
+      background:white;
+      border-radius:16px;
+      padding:20px;
+      border-left:4px solid #ff4fa1;
+      box-shadow:0 2px 8px rgba(214,51,132,.08);
+    }
+
+    .resumen-card h3 { font-size:13px; color:#888; margin-bottom:8px; }
+    .resumen-card p  { font-size:26px; font-weight:700; color:#d63384; }
+
+    .seccion { display:none; }
+    .seccion.activa { display:block; }
+
+    .tabla-box {
+      background:white;
+      border-radius:16px;
+      padding:20px;
+      box-shadow:0 2px 8px rgba(0,0,0,.06);
+    }
+
+    .tabla-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:15px;
+    }
+
+    .tabla-header h3 { font-size:17px; color:#333; }
+
+    .buscar-input {
+      padding:9px 15px;
+      border:1px solid #f0d6e8;
+      border-radius:10px;
+      outline:none;
+      font-size:14px;
+      width:220px;
+    }
+
+    table { width:100%; border-collapse:collapse; }
+
+    th {
+      background:#fde8f4;
+      color:#d63384;
+      padding:12px;
+      text-align:left;
+      font-size:13px;
+    }
+
+    td {
+      padding:12px;
+      border-bottom:1px solid #fdf0f8;
+      font-size:14px;
+      color:#444;
+    }
+
+    tr:hover td { background:#fff8fc; }
+
+    .badge {
+      padding:4px 10px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    .badge-cat  { background:#fde8f4; color:#d63384; }
+    .badge-pago { background:#e8f4fd; color:#3384d6; }
+    .badge-ok   { background:#e8fdf0; color:#27ae60; }
+
+    .btn-edit {
+      background:#fde8f4;
+      color:#d63384;
+      border:none;
+      padding:6px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      margin-right:5px;
+      font-size:13px;
+    }
+
+    .btn-del {
+      background:#fdeaea;
+      color:#e74c3c;
+      border:none;
+      padding:6px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:13px;
+    }
+
+    .modal-overlay {
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.4);
+      z-index:999;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .modal-overlay.abierto { display:flex; }
+
+    .modal {
+      background:white;
+      border-radius:20px;
+      padding:30px;
+      width:420px;
+      max-height:85vh;
+      overflow-y:auto;
+    }
+
+    .modal h3 { font-size:18px; color:#d63384; margin-bottom:20px; }
+    .modal label { font-size:13px; color:#888; display:block; margin-bottom:4px; margin-top:12px; }
+
+    .modal input, .modal select {
+      width:100%;
+      padding:10px 14px;
+      border:1px solid #f0d6e8;
+      border-radius:10px;
+      outline:none;
+      font-size:14px;
+    }
+
+    .modal-btns { display:flex; gap:10px; margin-top:20px; }
+
+    .modal-btns button {
+      flex:1;
+      padding:11px;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .btn-guardar {
+      background:linear-gradient(135deg,#ff4fa1,#a855f7);
+      color:white;
+    }
+
+    .btn-cancelar { background:#f5f5f5; color:#555; }
+
+    @media(max-width:900px){
+      .sidebar { display:none; }
+      .resumen { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <h2><i class="fa-solid fa-store"></i> Dulce Store</h2>
+    </div>
+
+    <button class="crear-btn" onclick="abrirModalProducto()">
+      <i class="fa-solid fa-plus"></i> Agregar Producto
+    </button>
+
+    <nav>
+      <ul>
+        <li class="activo" onclick="irSeccion('inicio',this)">
+          <i class="fa-solid fa-house"></i> Inicio
+        </li>
+        <li onclick="irSeccion('productos',this)">
+          <i class="fa-solid fa-box"></i> Productos
+        </li>
+        <li onclick="irSeccion('ventas',this)">
+          <i class="fa-solid fa-receipt"></i> Ventas
+        </li>
+        <li onclick="irSeccion('clientes',this)">
+          <i class="fa-solid fa-users"></i> Clientes
+        </li>
+        <li onclick="irSeccion('proveedores',this)">
+          <i class="fa-solid fa-truck"></i> Proveedores
+        </li>
+      </ul>
+    </nav>
+
+    <hr>
+
+    <nav>
+      <ul>
+        <li onclick="cerrarSesion()">
+          <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+        </li>
+      </ul>
+    </nav>
+
+    <div class="usuario-info">
+      <i class="fa-solid fa-user-shield"></i>
+      Admin: <strong id="nombre-admin">—</strong>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- INICIO -->
+    <section id="sec-inicio" class="seccion activa">
+      <div class="topbar">
+        <h1><i class="fa-solid fa-chart-line"></i> Panel de Administración</h1>
+      </div>
+      <div class="resumen">
+        <div class="resumen-card">
+          <h3><i class="fa-solid fa-box"></i> Productos</h3>
+          <p id="res-productos">—</p>
+        </div>
+        <div class="resumen-card">
+          <h3><i class="fa-solid fa-receipt"></i> Ventas</h3>
+          <p id="res-ventas">—</p>
+        </div>
+        <div class="resumen-card">
+          <h3><i class="fa-solid fa-users"></i> Clientes</h3>
+          <p id="res-clientes">—</p>
+        </div>
+        <div class="resumen-card">
+          <h3><i class="fa-solid fa-truck"></i> Proveedores</h3>
+          <p id="res-proveedores">—</p>
+        </div>
+      </div>
+      <div class="tabla-box">
+        <div class="tabla-header">
+          <h3><i class="fa-solid fa-clock-rotate-left"></i> Últimas Ventas</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Ganancia</th>
+              <th>Método</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-ultimas-ventas">
+            <tr><td colspan="5" style="text-align:center;color:#aaa;">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="sec-productos" class="seccion">
+      <div class="topbar">
+        <h1><i class="fa-solid fa-box"></i> Productos</h1>
+        <button onclick="abrirModalProducto()">
+          <i class="fa-solid fa-plus"></i> Agregar
+        </button>
+      </div>
+      <div class="tabla-box">
+        <div class="tabla-header">
+          <h3>Catálogo</h3>
+          <input class="buscar-input" placeholder="Buscar producto..." oninput="filtrarTabla('tabla-productos',this.value)">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Marca</th>
+              <th>Precio Compra</th>
+              <th>Precio Venta</th>
+              <th>Caducidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-productos">
+            <tr><td colspan="7" style="text-align:center;color:#aaa;">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VENTAS -->
+    <section id="sec-ventas" class="seccion">
+      <div class="topbar">
+        <h1><i class="fa-solid fa-receipt"></i> Ventas</h1>
+      </div>
+      <div class="tabla-box">
+        <div class="tabla-header">
+          <h3>Historial</h3>
+          <input class="buscar-input" placeholder="Buscar..." oninput="filtrarTabla('tabla-ventas',this.value)">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Productos</th>
+              <th>Total</th>
+              <th>Ganancia</th>
+              <th>Método</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-ventas">
+            <tr><td colspan="6" style="text-align:center;color:#aaa;">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="sec-clientes" class="seccion">
+      <div class="topbar">
+        <h1><i class="fa-solid fa-users"></i> Clientes</h1>
+        <button onclick="abrirModalCliente()">
+          <i class="fa-solid fa-plus"></i> Agregar
+        </button>
+      </div>
+      <div class="tabla-box">
+        <div class="tabla-header">
+          <h3>Lista de clientes</h3>
+          <input class="buscar-input" placeholder="Buscar..." oninput="filtrarTabla('tabla-clientes',this.value)">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Lugar</th>
+              <th>Frecuente</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-clientes">
+            <tr><td colspan="4" style="text-align:center;color:#aaa;">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROVEEDORES -->
+    <section id="sec-proveedores" class="seccion">
+      <div class="topbar">
+        <h1><i class="fa-solid fa-truck"></i> Proveedores</h1>
+        <button onclick="abrirModalProveedor()">
+          <i class="fa-solid fa-plus"></i> Agregar
+        </button>
+      </div>
+      <div class="tabla-box">
+        <div class="tabla-header">
+          <h3>Lista de proveedores</h3>
+          <input class="buscar-input" placeholder="Buscar..." oninput="filtrarTabla('tabla-proveedores',this.value)">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>Contacto</th>
+              <th>Teléfono</th>
+              <th>Dirección</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-proveedores">
+            <tr><td colspan="4" style="text-align:center;color:#aaa;">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div id="modal-producto" class="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-producto-titulo"><i class="fa-solid fa-plus"></i> Agregar Producto</h3>
+    <input type="hidden" id="prod-id">
+    <label>Nombre</label>
+    <input type="text" id="prod-nombre" placeholder="Ej: Pulparindo">
+    <label>Categoría</label>
+    <input type="text" id="prod-categoria" placeholder="Ej: Tamarindo">
+    <label>Marca</label>
+    <input type="text" id="prod-marca" placeholder="Ej: De la Rosa">
+    <label>Precio Compra</label>
+    <input type="number" id="prod-precioCompra" placeholder="0">
+    <label>Precio Venta</label>
+    <input type="number" id="prod-precioVenta" placeholder="0">
+    <label>Stock</label>
+    <input type="number" id="prod-stock" placeholder="0">
+    <label>Imagen (nombre del archivo ej: Pulparindo.jpg)</label>
+    <input type="text" id="prod-imagen" placeholder="Pulparindo.jpg">
+    <label>Fecha Caducidad</label>
+    <input type="date" id="prod-caducidad">
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarModal('modal-producto')">
+        <i class="fa-solid fa-xmark"></i> Cancelar
+      </button>
+      <button class="btn-guardar" onclick="guardarProducto()">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div id="modal-cliente" class="modal-overlay">
+  <div class="modal">
+    <h3><i class="fa-solid fa-user-plus"></i> Agregar Cliente</h3>
+    <label>Nombre</label>
+    <input type="text" id="cli-nombre" placeholder="Nombre completo">
+    <label>Teléfono</label>
+    <input type="text" id="cli-telefono" placeholder="777...">
+    <label>Lugar de Venta</label>
+    <input type="text" id="cli-lugar" placeholder="Colonia...">
+    <label>Fecha Nacimiento</label>
+    <input type="date" id="cli-nacimiento">
+    <label>Cliente Frecuente</label>
+    <select id="cli-frecuente">
+      <option value="false">No</option>
+      <option value="true">Sí</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarModal('modal-cliente')">
+        <i class="fa-solid fa-xmark"></i> Cancelar
+      </button>
+      <button class="btn-guardar" onclick="guardarCliente()">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROVEEDOR -->
+<div id="modal-proveedor" class="modal-overlay">
+  <div class="modal">
+    <h3><i class="fa-solid fa-truck"></i> Agregar Proveedor</h3>
+    <label>Empresa</label>
+    <input type="text" id="prov-empresa" placeholder="Nombre empresa">
+    <label>Contacto</label>
+    <input type="text" id="prov-contacto" placeholder="Nombre contacto">
+    <label>Teléfono</label>
+    <input type="text" id="prov-telefono" placeholder="777...">
+    <label>Dirección</label>
+    <input type="text" id="prov-direccion" placeholder="Calle, Colonia...">
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarModal('modal-proveedor')">
+        <i class="fa-solid fa-xmark"></i> Cancelar
+      </button>
+      <button class="btn-guardar" onclick="guardarProveedor()">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+var API   = '/api';
+var token = localStorage.getItem('token');
+
+if (!token || localStorage.getItem('rol') !== 'admin') {
+  window.location.href = 'login.html';
+}
+
+document.getElementById('nombre-admin').textContent =
+  localStorage.getItem('nombre') || 'Admin';
+
+function irSeccion(sec, el) {
+  document.querySelectorAll('.seccion').forEach(function(s){
+    s.classList.remove('activa');
+  });
+  document.querySelectorAll('.sidebar li').forEach(function(l){
+    l.classList.remove('activo');
+  });
+  document.getElementById('sec-' + sec).classList.add('activa');
+  el.classList.add('activo');
+  if (sec === 'productos')   cargarProductos();
+  if (sec === 'ventas')      cargarVentas();
+  if (sec === 'clientes')    cargarClientes();
+  if (sec === 'proveedores') cargarProveedores();
+}
+
+function cerrarSesion() {
+  localStorage.clear();
+  window.location.href = 'login.html';
+}
+
+function headers() {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + token
+  };
+}
+
+function filtrarTabla(tablaId, texto) {
+  document.querySelectorAll('#' + tablaId + ' tr').forEach(function(fila) {
+    fila.style.display =
+      fila.textContent.toLowerCase().indexOf(texto.toLowerCase()) !== -1 ? '' : 'none';
+  });
+}
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove('abierto');
+}
+
+function cargarResumen() {
+  fetch(API + '/products', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(prods){
+      document.getElementById('res-productos').textContent = prods.length;
+    });
+
+  fetch(API + '/ventas', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(ventas){
+      document.getElementById('res-ventas').textContent = ventas.length;
+      var tbody = document.getElementById('tabla-ultimas-ventas');
+      tbody.innerHTML = '';
+      ventas.slice(0,5).forEach(function(v){
+        var fecha   = new Date(v.fecha).toLocaleDateString('es-MX');
+        var cliente = v.clienteId && v.clienteId.nombre ? v.clienteId.nombre : 'Desconocido';
+        tbody.innerHTML +=
+          '<tr>' +
+          '<td>' + fecha + '</td>' +
+          '<td>' + cliente + '</td>' +
+          '<td>$' + v.totalVenta + '</td>' +
+          '<td style="color:#27ae60;">$' + v.ganancia + '</td>' +
+          '<td><span class="badge badge-pago">' + v.metodoPago + '</span></td>' +
+          '</tr>';
+      });
+    });
+
+  fetch(API + '/clientes', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(clientes){
+      document.getElementById('res-clientes').textContent = clientes.length;
+    });
+
+  fetch(API + '/proveedores', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(provs){
+      document.getElementById('res-proveedores').textContent = provs.length;
+    });
+}
+
+function cargarProductos() {
+  fetch(API + '/products', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var tbody = document.getElementById('tabla-productos');
+      tbody.innerHTML = '';
+      data.forEach(function(p){
+        var cad = p.fechaCaducidad
+          ? new Date(p.fechaCaducidad).toLocaleDateString('es-MX') : '—';
+        tbody.innerHTML +=
+          '<tr>' +
+          '<td>' + p.nombre + '</td>' +
+          '<td><span class="badge badge-cat">' + (p.categoria || '—') + '</span></td>' +
+          '<td>' + (p.marca || '—') + '</td>' +
+          '<td>$' + p.precioCompra + '</td>' +
+          '<td>$' + p.precioVenta + '</td>' +
+          '<td>' + cad + '</td>' +
+          '<td>' +
+          '<button class="btn-edit" onclick="editarProducto(\'' + p._id + '\')"><i class="fa-solid fa-pen"></i> Editar</button>' +
+          '<button class="btn-del" onclick="eliminarProducto(\'' + p._id + '\')"><i class="fa-solid fa-trash"></i></button>' +
+          '</td>' +
+          '</tr>';
+      });
+    });
+}
+
+function abrirModalProducto() {
+  document.getElementById('modal-producto-titulo').innerHTML = '<i class="fa-solid fa-plus"></i> Agregar Producto';
+  document.getElementById('prod-id').value           = '';
+  document.getElementById('prod-nombre').value       = '';
+  document.getElementById('prod-categoria').value    = '';
+  document.getElementById('prod-marca').value        = '';
+  document.getElementById('prod-precioCompra').value = '';
+  document.getElementById('prod-precioVenta').value  = '';
+  document.getElementById('prod-stock').value        = '';
+  document.getElementById('prod-imagen').value       = '';
+  document.getElementById('prod-caducidad').value    = '';
+  document.getElementById('modal-producto').classList.add('abierto');
+}
+
+function editarProducto(id) {
+  fetch(API + '/products', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var p = null;
+      for (var i = 0; i < data.length; i++) {
+        if (String(data[i]._id) === String(id)) { p = data[i]; break; }
+      }
+      if (!p) return;
+      document.getElementById('modal-producto-titulo').innerHTML = '<i class="fa-solid fa-pen"></i> Editar Producto';
+      document.getElementById('prod-id').value           = p._id;
+      document.getElementById('prod-nombre').value       = p.nombre;
+      document.getElementById('prod-categoria').value    = p.categoria || '';
+      document.getElementById('prod-marca').value        = p.marca || '';
+      document.getElementById('prod-precioCompra').value = p.precioCompra;
+      document.getElementById('prod-precioVenta').value  = p.precioVenta;
+      document.getElementById('prod-stock').value        = p.stock || 0;
+      document.getElementById('prod-imagen').value       = p.imagen || '';
+      document.getElementById('prod-caducidad').value    = p.fechaCaducidad
+        ? p.fechaCaducidad.split('T')[0] : '';
+      document.getElementById('modal-producto').classList.add('abierto');
+    });
+}
+
+function guardarProducto() {
+  var id   = document.getElementById('prod-id').value;
+  var body = {
+    nombre:         document.getElementById('prod-nombre').value,
+    categoria:      document.getElementById('prod-categoria').value,
+    marca:          document.getElementById('prod-marca').value,
+    precioCompra:   Number(document.getElementById('prod-precioCompra').value),
+    precioVenta:    Number(document.getElementById('prod-precioVenta').value),
+    stock:          Number(document.getElementById('prod-stock').value),
+    imagen:         document.getElementById('prod-imagen').value,
+    fechaCaducidad: document.getElementById('prod-caducidad').value
+  };
+
+  var url    = id ? API + '/products/' + id : API + '/products';
+  var method = id ? 'PUT' : 'POST';
+
+  fetch(url, { method: method, headers: headers(), body: JSON.stringify(body) })
+    .then(function(){ cerrarModal('modal-producto'); cargarProductos(); cargarResumen(); });
+}
+
+function eliminarProducto(id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  fetch(API + '/products/' + id, { method: 'DELETE', headers: headers() })
+    .then(function(){ cargarProductos(); cargarResumen(); });
+}
+
+function cargarVentas() {
+  fetch(API + '/ventas', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var tbody = document.getElementById('tabla-ventas');
+      tbody.innerHTML = '';
+      data.forEach(function(v){
+        var fecha   = new Date(v.fecha).toLocaleDateString('es-MX');
+        var cliente = v.clienteId && v.clienteId.nombre ? v.clienteId.nombre : 'Desconocido';
+        var prods   = v.productos.map(function(p){ return p.nombre + ' x' + p.cantidad; }).join(', ');
+        tbody.innerHTML +=
+          '<tr>' +
+          '<td>' + fecha + '</td>' +
+          '<td>' + cliente + '</td>' +
+          '<td style="font-size:12px;color:#888;">' + prods + '</td>' +
+          '<td>$' + v.totalVenta + '</td>' +
+          '<td style="color:#27ae60;">$' + v.ganancia + '</td>' +
+          '<td><span class="badge badge-pago">' + v.metodoPago + '</span></td>' +
+          '</tr>';
+      });
+    });
+}
+
+function cargarClientes() {
+  fetch(API + '/clientes', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var tbody = document.getElementById('tabla-clientes');
+      tbody.innerHTML = '';
+      data.forEach(function(c){
+        tbody.innerHTML +=
+          '<tr>' +
+          '<td>' + c.nombre + '</td>' +
+          '<td>' + (c.telefono || '—') + '</td>' +
+          '<td>' + (c.lugarVenta || '—') + '</td>' +
+          '<td><span class="badge ' + (c.clienteFrecuente ? 'badge-ok' : '') + '">' +
+          (c.clienteFrecuente ? '<i class="fa-solid fa-star"></i> Sí' : 'No') +
+          '</span></td>' +
+          '</tr>';
+      });
+    });
+}
+
+function abrirModalCliente() {
+  document.getElementById('cli-nombre').value    = '';
+  document.getElementById('cli-telefono').value  = '';
+  document.getElementById('cli-lugar').value     = '';
+  document.getElementById('cli-nacimiento').value= '';
+  document.getElementById('cli-frecuente').value = 'false';
+  document.getElementById('modal-cliente').classList.add('abierto');
+}
+
+function guardarCliente() {
+  var body = {
+    nombre:           document.getElementById('cli-nombre').value,
+    telefono:         document.getElementById('cli-telefono').value,
+    lugarVenta:       document.getElementById('cli-lugar').value,
+    fechaNacimiento:  document.getElementById('cli-nacimiento').value,
+    clienteFrecuente: document.getElementById('cli-frecuente').value === 'true'
+  };
+  fetch(API + '/clientes', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
+    .then(function(){ cerrarModal('modal-cliente'); cargarClientes(); cargarResumen(); });
+}
+
+function cargarProveedores() {
+  fetch(API + '/proveedores', { headers: headers() })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var tbody = document.getElementById('tabla-proveedores');
+      tbody.innerHTML = '';
+      data.forEach(function(p){
+        tbody.innerHTML +=
+          '<tr>' +
+          '<td>' + p.nombreEmpresa + '</td>' +
+          '<td>' + (p.contacto || '—') + '</td>' +
+          '<td>' + (p.telefono || '—') + '</td>' +
+          '<td>' + (Array.isArray(p.direccion) ? p.direccion.join(', ') : p.direccion || '—') + '</td>' +
+          '</tr>';
+      });
+    });
+}
+
+function abrirModalProveedor() {
+  document.getElementById('prov-empresa').value  = '';
+  document.getElementById('prov-contacto').value = '';
+  document.getElementById('prov-telefono').value = '';
+  document.getElementById('prov-direccion').value= '';
+  document.getElementById('modal-proveedor').classList.add('abierto');
+}
+
+function guardarProveedor() {
+  var body = {
+    nombreEmpresa: document.getElementById('prov-empresa').value,
+    contacto:      document.getElementById('prov-contacto').value,
+    telefono:      document.getElementById('prov-telefono').value,
+    direccion:     [document.getElementById('prov-direccion').value]
+  };
+  fetch(API + '/proveedores', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
+    .then(function(){ cerrarModal('modal-proveedor'); cargarProveedores(); cargarResumen(); });
+}
+
+cargarResumen();
+</script>
+
+</body>
+</html>
